@@ -4,7 +4,7 @@ import { fixList } from "./Timeline";
 import { nextStep, STATUS, statusOf } from "./status";
 import type { Application } from "./TripForm";
 
-export function Checklist({ app }: { app: Application }) {
+export function Checklist({ app, guest = false }: { app: Application; guest?: boolean }) {
   const items = itemsFor(app.workStatus), checks = selfChecksFor(app.workStatus), ticked = checks.filter((c) => app.selfChecked.includes(c.id)).length;
   const good = items.filter((i) => statusOf(i, app) === "good").length, next = nextStep(app), ready = good === items.length, fixes = fixList(app), bad = fixes.filter((f) => f.level === "fix").length;
   return (
@@ -20,6 +20,7 @@ export function Checklist({ app }: { app: Application }) {
           : app.documents.length === 0 ? <><h2>Let's start with your passport</h2><p>We compare the names on your other documents with it.</p><a className="button primary" href={`#/document/${next.item.id}`}>{next.button}</a></>
           : <><h2>{next.text}</h2><a className="button primary" href={`#/document/${next.item.id}`}>{next.button}</a></>}
       </section>
+      {guest && <p className="muted">You'll only be asked to sign in when you upload. Until then, your trip stays in this browser tab.</p>}
       <h2 className="gap">Do your papers agree?</h2>
       <ul className="rows"><li><a href="#/timeline"><span className="row-name">Your trip timeline</span>{bad ? <span className="badge fix"><i aria-hidden>!</i>{bad} to fix</span> : fixes.length ? <span className="badge unsure"><i aria-hidden>?</i>{fixes.length} not sure</span> : <span className="badge">See all dates</span>}</a></li></ul>
       <h2 className="gap">Your documents</h2>

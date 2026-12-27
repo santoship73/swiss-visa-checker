@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../convex/_generated/api";
 import { todayInIndia } from "../shared/checker/dates";
 import { isSupported, itemsFor, route, type WorkStatus } from "../shared/routes/switzerland-india-tourist";
+import type { Trip } from "./guest";
 import { message } from "./lib";
 
 export type Application = NonNullable<FunctionReturnType<typeof api.applications.get>>;
@@ -12,11 +13,12 @@ const PLACES = ["Switzerland", "Austria", "France", "Germany", "Italy", "Spain",
 const PURPOSES = ["Tourism", "Visiting family or friends", "Business", "Study", "Work", "Something else"];
 const WORK: [WorkStatus, string][] = [["employed", "Employed"], ["self-employed", "Self-employed or company owner"], ["retired", "Retired"], ["student", "Student, aged 18 or over"], ["other", "Something else"]];
 
-export function TripForm({ app, done }: { app: Application | null; done: () => void }) {
-  const save = useMutation(api.applications.saveTrip);
+/** `save` keeps the trip in the browser for someone who hasn't signed in. `start` fills in answers that couldn't be saved to a new account. */
+export function TripForm({ app, start, save: keep, done }: { app: Application | null; start?: Trip | null; save?: (t: Trip) => void; done: () => void }) {
+  const saveTrip = useMutation(api.applications.saveTrip), save = async ({ trip }: { trip: Trip }) => (keep ? keep(trip) : void (await saveTrip({ trip }))), was = app ?? start;
   const [t, set] = useState({
-    nationality: app?.nationality ?? "", residence: app?.residence ?? "", destination: app?.destination ?? "", purpose: app?.purpose ?? "",
-    departDate: app?.departDate ?? "", returnDate: app?.returnDate ?? "", adult: app ? "yes" : "", workStatus: (app?.workStatus ?? "") as WorkStatus | "",
+    nationality: was?.nationality ?? "", residence: was?.residence ?? "", destination: was?.destination ?? "", purpose: was?.purpose ?? "",
+    departDate: was?.departDate ?? "", returnDate: was?.returnDate ?? "", adult: was ? "yes" : "", workStatus: (was?.workStatus ?? "") as WorkStatus | "",
   });
   const [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const chosen = t.nationality && t.residence && t.destination && t.purpose, supported = isSupported(t), today = todayInIndia(Date.now());

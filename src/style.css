@@ -20,7 +20,7 @@ input[type=radio], input[type=checkbox] { width: 24px; height: 24px; margin: 0; 
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; }
 .choices { display: flex; flex-wrap: wrap; gap: 10px; } .choices label { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px; border: 1px solid #8595a6; border-radius: 12px; cursor: pointer; } .choices label:has(:checked) { border-color: var(--brand); background: var(--brand-pale); }
 button, .button { font: inherit; font-weight: 650; min-height: 52px; padding: 10px 22px; border-radius: 14px; border: 0; background: none; color: var(--brand); cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
-.primary { background: var(--brand); color: #fff; } .primary:hover { background: #263a66; } button:disabled { opacity: .5; cursor: not-allowed; } .quiet { text-decoration: underline; }
+.primary { background: var(--brand); color: #fff; } .primary:hover { background: #263a66; } button:disabled { opacity: .5; cursor: not-allowed; } .quiet { text-decoration: underline; } .second { border: 2px solid var(--brand); }
 .stack { display: grid; gap: 8px; margin: 24px 0 0; } .center .primary { margin: 20px auto 0; }
 :focus-visible { outline: 3px solid #e39a1b; outline-offset: 2px; border-radius: 8px; }
 .callout { background: var(--brand-pale); border-radius: 14px; padding: 14px 16px; } .error { background: var(--fix-bg); color: var(--fix); border-radius: 14px; padding: 14px 16px; }

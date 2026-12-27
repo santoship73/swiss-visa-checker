@@ -65,22 +65,24 @@ Goes with PRD.md and TDD.md. Draft 1, 25 December 2026. Follows the journey in P
 
 ## Screen 1: Welcome
 
-**Its one job:** sign in.
+**Its one job:** let people try it before signing in.
 
 **Top to bottom**
 1. Heading: "Find out what needs fixing before you book your visa appointment"
 2. "Tell us about your trip, upload your documents, and we'll check them against the official checklist."
 3. Three short steps: "1. Your trip", "2. Your documents", "3. What to fix"
-4. Main button
-5. "For Indian citizens living in India, visiting Switzerland as tourists."
+4. Main button, then "Continue with Google", then "See my checklist without signing in"
+5. "You only need to sign in to upload. For Indian citizens living in India, visiting Switzerland as tourists."
 
-**Button:** Continue with Google
+**Button:** Try a sample
 
 | When | What shows |
 |---|---|
-| Loading | The button says "Opening Google…" |
+| Loading | The Google button says "Opening Google…" |
 | Empty | Doesn't apply |
 | Something fails | "Google sign-in didn't finish. Nothing was saved. Please try again." The button returns |
+
+**Before signing in,** the trip and checklist work, and the trip stays in that browser tab. Opening a document shows its rules, "Sign in to upload" and **Continue with Google**, which comes back to the same document. The trip is then saved to the account, unless the account already has one: "Your account already had a trip, so we kept that one."
 
 ## Screen 2: Your trip
 
