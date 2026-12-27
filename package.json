@@ -1,0 +1,52 @@
+{
+  "name": "visa-checker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:phone": "vite --host",
+    "build": "tsc -p tsconfig.json && vite build",
+    "test": "vitest run",
+    "push": "convex dev --once",
+    "test:files": "node tests/live/make-files.mjs ~/visa-checker-test-files/part1",
+    "test:must": "node --env-file=.env.local tests/live/must-cases.mjs ~/visa-checker-test-files/part1",
+    "try": "node --env-file=.env.local tests/live/try.mjs",
+    "test:1": "node --env-file=.env.local tests/live/try.mjs --test1",
+    "check": "node agent/check.mjs",
+    "test:check": "node tests/live/agent.mjs ~/visa-checker-test-files/part1",
+    "build:sample": "tsc -p tsconfig.json && VITE_SAMPLE_ONLY=yes vite build --outDir dist-sample --emptyOutDir",
+    "mac:server": "convex dev",
+    "setup": "node tests/live/setup.mjs"
+  },
+  "dependencies": {
+    "@convex-dev/auth": "^2.1.0",
+    "@convex-dev/static-hosting": "^0.2.2",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "convex": "^1.52.0",
+    "heic-convert": "^2.1.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/heic-convert": "^2.1.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "convex-test": "^0.0.76",
+    "docx": "^9.21.0",
+    "jose": "^5.2.2",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/convex/schemas/convex.schema.json",
+  "node": {
+    "externalPackages": [
+      "@napi-rs/canvas",
+      "pdfjs-dist",
+      "tesseract.js",
+      "@tesseract.js-data/eng",
+      "heic-convert",
+      "mammoth"
+    ],
+    "defaultMemoryMb": 2048
+  }
+}

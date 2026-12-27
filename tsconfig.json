@@ -1,0 +1,5 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true, "strict": true, "target": "ESNext", "lib": ["ES2024", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "Bundler", "skipLibCheck": true, "isolatedModules": true, "noEmit": true, "jsx": "react-jsx", "types": ["node", "vite/client"] },
+  "include": ["src", "shared", "tests/unit", "convex", "agent", "vite.config.ts"], "exclude": ["convex/_generated"]
+}

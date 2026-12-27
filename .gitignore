@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-sample/
+.convex/
+.env*
+*.log
+.DS_Store
+test-files/
+*.traineddata
