@@ -43,7 +43,7 @@ Goes with PRD.md and TDD.md. Draft 1, 25 December 2026. Follows the journey in P
 
 ## 3. On every screen
 
-**On the main path:** "Step X of 5" (Your trip, Sign in, Upload, Results, What to fix), and one main button at most.
+**On the main path:** "Step X of 5" (Your trip, Your checklist, Upload, Results, What to fix), and one main button at most.
 
 **Top:** the app's name. When signed in, "Your account" is on the right. Screens 5 to 12 have a "Back" link.
 
