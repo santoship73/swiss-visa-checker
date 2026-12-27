@@ -2,6 +2,7 @@ import { useOauth, useSignInWithGoogle } from "@convex-dev/auth/methods/google/r
 import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { route, selfChecksFor, type ChecklistItem } from "../shared/routes/switzerland-india-tourist";
+import { Step } from "./Step";
 import type { Application } from "./TripForm";
 
 /** Google brings people back to the page they left, so the same button works on every screen. */
@@ -20,7 +21,7 @@ export function GoogleButton({ look = "primary" }: { look?: "primary" | "second"
 
 export const SignInToUpload = ({ item }: { item: ChecklistItem }) => (
   <>
-    <h1>{item.title}</h1>
+    {item.type !== "unlisted" && <Step n={2} />}<h1>{item.title}</h1>
     <div className="card"><details open><summary>What the checklist asks for</summary><ul>{item.rules.map((r) => <li key={r}>{r}</li>)}</ul><p className="muted"><a href={route.source} target="_blank" rel="noreferrer">See the official checklist</a></p></details></div>
     {item.type === "unlisted" ? <><p>The checklist doesn't say what you should bring, for example if someone else is paying. Ask your visa centre.</p><div className="stack"><a className="button primary" href="#/">Back to my checklist</a></div></> : <>
       <h2 className="gap">Sign in to upload</h2>

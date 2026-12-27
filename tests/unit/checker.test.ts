@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { addMonths, findDates, provenOrder } from "../../shared/checker/dates";
+import { checkYourself, whatWasChecked } from "../../shared/checker/good";
 import { extract, readDetails } from "../../shared/checker/extract";
 import { compareNames, textHasName } from "../../shared/checker/names";
 import { checkAll, type DocInput } from "../../shared/checker/rules";
@@ -15,7 +16,15 @@ const doc = (itemId: string, type: DocType, pages: string | string[], correction
   return { itemId, reading: readDetails(type, p).dmy, corrections, text: type === "passport" ? "" : p.join("\n") };
 };
 const P = (o = {}, c: Fields = {}) => doc("passport", "passport", passportText(o), c);
-const run = (d: DocInput[], t: { departDate: string; returnDate: string; workStatus: "employed" | "self-employed" | "retired" | "student" | "other" } = trip, today = TODAY) => checkAll(itemsFor(t.workStatus), d, t, today);
+const run = (d: DocInput[], t: { departDate: string; returnDate: string; workStatus: "employed" | "self-employed" | "retired" | "student" | "other" } = trip, today = TODAY) => {
+  const items = itemsFor(t.workStatus), all = checkAll(items, d, t, today);
+  // Every "good" anywhere in these tests must come with complete reasons, and something left for the traveller to check.
+  for (const [id, v] of all) if (v.result === "good") {
+    const item = items.find((i) => i.id === id)!, why = whatWasChecked(item, d.find((x) => x.itemId === id)!.reading, t);
+    expect(why.length).toBeGreaterThan(1); expect(why.join("\n")).not.toMatch(/undefined|NaN|null|Invalid| ,|until ,|on ,/); expect(checkYourself(item).length).toBeGreaterThan(0);
+  }
+  return all;
+};
 const passport = (o = {}, c: Fields = {}, today = TODAY) => run([P(o, c)], trip, today).get("passport")!;
 const withPassport = (d: DocInput) => run([P(), d]).get(d.itemId)!;
 
@@ -36,6 +45,13 @@ describe("passport rules", () => {
   test("a child is not sure", () => expect(passport({ dob: "2012-04-13" }).result).toBe("unsure"));
   test("a passport that isn't Indian is not sure", () => expect(run([doc("passport", "passport", passportText().replace(/IND/g, "NPL"))]).get("passport")!.result).toBe("unsure"));
   test("month ends", () => { expect(addMonths("2026-11-30", 3)).toBe("2027-02-28"); expect(addMonths("2024-02-29", 120)).toBe("2034-02-28"); });
+});
+
+describe("reasons for a good result", () => {
+  const item = (id: string) => itemsFor("employed").find((i) => i.id === id)!;
+  test("insurance names the dates, amount and insurer", () => expect(whatWasChecked(item("insurance"), insurance().reading, trip)).toEqual(["Your name matches your passport", "It covers your whole trip, 10 May 2027 to 20 May 2027", "Medical cover is EUR 50,000, and the minimum is EUR 30,000", "It includes repatriation and emergency medical treatment", "It covers the Schengen countries", "The insurer, Bajaj Allianz, is on the embassy's approved list"]));
+  test("a bank statement never claims the balance is enough", () => { expect(whatWasChecked(item("bank"), bank().reading, trip)).toContain("All 3 pages are there"); expect(checkYourself(item("bank")).join()).toContain("We don't judge the amount"); });
+  test.each(["employed", "self-employed", "retired", "student", "other"] as const)("%s: every paper leaves something to check yourself", (w) => { for (const i of itemsFor(w)) if (i.type !== "unlisted" && i.type !== "income") expect(checkYourself(i).length, i.id).toBeGreaterThan(0); });
 });
 
 describe("insurance rules", () => {

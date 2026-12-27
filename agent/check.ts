@@ -5,10 +5,11 @@ import { basename, resolve } from "node:path";
 import { readFile } from "../convex/reader/readFile";
 import { isDate, showDate, todayInIndia } from "../shared/checker/dates";
 import { readDetails, type Readings } from "../shared/checker/extract";
+import { checkYourself, whatWasChecked } from "../shared/checker/good";
 import { checkAll, isDated } from "../shared/checker/rules";
 import { FIELDS_FOR, isDateField, labelFor, type DocType, type Note } from "../shared/checker/types";
 import { MAX_FILE_BYTES, MIN_CONFIDENCE } from "../shared/limits";
-import { items, selfChecks, SOURCE } from "../shared/routes/switzerland-india-tourist";
+import { items, SOURCE } from "../shared/routes/switzerland-india-tourist";
 
 const SAY = { good: "GOOD", fix: "NEEDS FIXING", unsure: "NOT SURE" };
 const unsure = (text: string, next: string): Note => ({ level: "unsure", text, next });
@@ -23,10 +24,10 @@ const PROBLEMS = {
 type Read = { type: DocType; readings: Readings; text: string };
 
 const stop = (text: string): never => { console.log(`\n${text}\n`); process.exit(1); };
-function answer(file: string, title: string | null, notes: Note[], details: string[] = [], yourself: string[] = []): never {
+function answer(file: string, title: string | null, notes: Note[], details: string[] = [], yourself: string[] = [], checked: string[] = []): never {
   const level = notes.some((n) => n.level === "fix") ? "fix" : notes.length ? "unsure" : "good";
   const lines = ["", `RESULT: ${SAY[level]}`, `File: ${basename(file)}${title ? ` (${title.toLowerCase()})` : ""}`, ""];
-  if (level === "good") lines.push("Why: everything I can check matches the official checklist.", "");
+  if (level === "good") lines.push("Why: everything I can check matches the official checklist.", ...checked.map((c) => `  - ${c}`), "");
   for (const n of notes) lines.push(`${n.level === "fix" ? "Needs fixing" : "Not sure"}: ${n.text}`, `  What to do: ${n.next}`, "");
   if (details.length) lines.push("What I read (please compare it with your document):", ...details.map((d) => `  ${d}`), "");
   if (yourself.length) lines.push("Check these yourself, because I can't see them:", ...yourself.map((t) => `  - ${t}`), "");
@@ -86,8 +87,7 @@ try {
     extra.push(unsure(twoWays ? "A date in it can be read two ways, such as 3 April or 4 March." : faint ? "Some dates are hard to read, so I may have misread one." : "It shows more than one set of dates.", "Compare the dates below with your document, or use a clearer copy."));
   }
   const details = FIELDS_FOR[type].map((k) => `${labelFor(type, k)}: ${f[k] ? (isDateField(k) && isDate(f[k]) ? showDate(f[k]!) : k === "cover" ? `${r.currency} ${f[k]}` : f[k]) : "couldn't read"}`);
-  const group = ["bank", "payslip", "itr"].includes(type) ? "Financial documents" : item.title;
-  answer(file, item.title, [...notes, ...extra], details, selfChecks.filter((s) => s.group === group).map((s) => s.text));
+  answer(file, item.title, [...notes, ...extra], details, checkYourself(item), whatWasChecked(item, r, { ...trip, workStatus: "employed" }));
 } catch {
   // No details: an error could hold text from the document.
   answer(file, null, [unsure("Something went wrong while reading this.", "Try again, or use a different copy.")]);

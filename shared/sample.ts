@@ -3,6 +3,7 @@
 import { showDate } from "./checker/dates";
 import { mrzDigit, readDetails } from "./checker/extract";
 import { checkAll } from "./checker/rules";
+import { checkYourself, whatWasChecked } from "./checker/good";
 import type { DocType, Verdict } from "./checker/types";
 import { itemsFor } from "./routes/switzerland-india-tourist";
 
@@ -42,4 +43,9 @@ function paperText({ id, start, end }: SamplePaper): string {
 export function checkSample(papers: SamplePaper[]): Map<SampleId, Verdict> {
   const docs = papers.map((p) => { const text = paperText(p); return { itemId: p.id, reading: readDetails(p.id as DocType, [text]).dmy, corrections: {}, text: p.id === "passport" ? "" : text }; });
   return checkAll(itemsFor("employed"), docs, SAMPLE_TRIP, SAMPLE_TODAY) as Map<SampleId, Verdict>;
+}
+/** Why a good sample paper is good, in the same words as real papers. */
+export function sampleReasons(p: SamplePaper) {
+  const item = itemsFor("employed").find((i) => i.id === p.id)!;
+  return { checked: whatWasChecked(item, readDetails(p.id as DocType, [paperText(p)]).dmy, SAMPLE_TRIP), yourself: checkYourself(item) };
 }

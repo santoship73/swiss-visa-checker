@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { showDate } from "../shared/checker/dates";
 import { daysBetween, missingDays, sayAll } from "../shared/checker/timeline";
 import { items, route, SOURCE } from "../shared/routes/switzerland-india-tourist";
-import { checkSample, SAMPLE_TRIP, samplePapers } from "../shared/sample";
+import { checkSample, sampleReasons, SAMPLE_TRIP, samplePapers } from "../shared/sample";
 import { Calendar } from "./Calendar";
+import { WhyGood } from "./WhyGood";
 import { STATUS } from "./status";
 
 const trip = { start: SAMPLE_TRIP.departDate, end: SAMPLE_TRIP.returnDate };
@@ -46,18 +47,18 @@ export function Sample({ only = false }: { only?: boolean }) {
             <div><dt>Trip</dt><dd>{showDate(trip.start)} to {showDate(trip.end)}</dd></div>
             <div><dt>Insurance</dt><dd className={red.size ? "red" : ""}>{end ? `4 May 2027 to ${showDate(end)}` : "End date missing"}</dd></div>
           </dl>
-          <h3>What to do</h3>
-          <p>Ask the insurer to change the dates, then upload the new policy.</p>
+          {allGood ? <p className="fixed" role="status"><strong>Fixed ✓. Your papers now agree.</strong></p>
+            : <><h3>What to do</h3><p>Ask the insurer to change the dates, then upload the new policy.</p></>}
           <h3>The official rule</h3>
           <p>“{RULE}”<br /><a href={SOURCE} target="_blank" rel="noreferrer">Swiss embassy's checklist for India (opens in a new tab)</a><br /><span className="muted">We checked it on {showDate(route.dateChecked)}</span></p>
-          <h3>Try the fix</h3>
+          <h3>{allGood ? "Change it again" : "Try the fix"}</h3>
           <label>New insurance end date<input type="date" value={end} min={trip.start} max="2027-12-31" onChange={(e) => setEnd(e.target.value)} /></label>
         </section>
       )}
 
       <h2 className="gap">All 5 papers</h2>
-      <ul className="rows">{papers.map((p) => { const r = results.get(p.id)!.result; return <li key={p.id}><span className="row-name">{p.title}{p.id === "passport" && <small>Valid until {showDate(p.end)}</small>}</span><span className={"badge " + r}><i aria-hidden>{STATUS[r].mark}</i>{STATUS[r].text}</span></li>; })}</ul>
-      {!only && <div className="stack"><a className="button quiet" href="#/">Check your own papers</a></div>}
+      <ul className="rows">{papers.map((p) => { const r = results.get(p.id)!.result; return <li key={p.id}><span className="row-name">{p.title}{p.id === "passport" && <small>Valid until {showDate(p.end)}</small>}</span><span className={"badge " + r}><i aria-hidden>{STATUS[r].mark}</i>{STATUS[r].text}</span>{r === "good" && <details><summary>Why {p.title.toLowerCase()} is good</summary><WhyGood {...sampleReasons(p)} /></details>}</li>; })}</ul>
+      {!only && <div className="stack"><a className={`button ${open ? "primary" : "quiet"}`} href="#/">Check your own papers</a></div>}
     </main>
   );
 }

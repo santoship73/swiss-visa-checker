@@ -1,6 +1,8 @@
 import { ConvexError, v, type Infer } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { isDate, todayInIndia } from "../shared/checker/dates";
+import { whatWasChecked } from "../shared/checker/good";
 import { isSupported, itemsFor, route, selfChecksFor } from "../shared/routes/switzerland-india-tourist";
 import { currentUser, documentsOf, findApplication, ownApplication, recheck, removeDocument, signedIn } from "./model";
 import { trip } from "./schema";
@@ -20,10 +22,14 @@ export const get = query({
     const userId = await currentUser(ctx), app = userId && (await findApplication(ctx, userId));
     if (!app) return null;
     const { ownerKey: _key, userId: _user, ...rest } = app;
+    const items = itemsFor(app.workStatus), reasons = (d: Doc<"documents">) => {
+      const item = items.find((i) => i.id === d.itemId), r = d.dateOrder === "mdy" && d.readings?.mdy ? d.readings.mdy : d.readings?.dmy;
+      return d.result === "good" && item && r ? whatWasChecked(item, r, app) : [];
+    };
     const documents = (await documentsOf(ctx, app)).map((d) => ({
       _id: d._id, itemId: d.itemId, status: d.status, result: d.result, notes: d.notes, corrections: d.corrections, dateOrder: d.dateOrder, deleteAt: d.deleteAt,
       files: d.files.map((f) => ({ name: f.name, size: f.size })),
-      fields: d.readings?.dmy.fields, otherFields: d.readings?.mdy?.fields, readable: !!d.readings && d.readings.dmy.typeCheck === "ok",
+      fields: d.readings?.dmy.fields, otherFields: d.readings?.mdy?.fields, readable: !!d.readings && d.readings.dmy.typeCheck === "ok", checked: reasons(d),
       stays: d.itemId === "hotel" ? (d.dateOrder === "mdy" && d.readings?.mdy ? d.readings.mdy : d.readings?.dmy)?.found ?? [] : [],
     }));
     return { ...rest, documents };

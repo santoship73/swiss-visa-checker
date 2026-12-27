@@ -38,7 +38,7 @@ const asks = (page) => page.getByRole("heading", { name: "Is this what your docu
 
 async function phone() {
   const { page, errors, context } = await open(devices["Pixel 7"]);
-  const wide = []; const check = async (name) => { if (!(await fits(page))) wide.push(name); await shot(page, "phone-" + name); };
+  const wide = []; const crowded = [], stepless = []; const check = async (name) => { if (!(await fits(page))) wide.push(name); if ((await page.locator(".primary:visible").count()) > 1) crowded.push(name); if (!/yourself/.test(name) && !(await page.locator(".step").count())) stepless.push(name); await shot(page, "phone-" + name); };
   await trip(page, { to: "France" }); await page.getByRole("button", { name: "Show my checklist" }).click();
   await page.getByRole("heading", { name: "We don't cover this trip yet" }).waitFor(); await check("3-not-supported");
   ok("E1 unsupported route says so before any upload", !(await page.locator("input[type=file]").count()));
@@ -57,6 +57,7 @@ async function phone() {
   await page.getByText("Reading your document").waitFor(); await check("6-reading"); await page.reload(); // D17: refresh in the middle
   await asks(page); await check("7-details"); ok("D17 page refreshed while checking: work is still there", true);
   await right(page).click(); await page.getByText("This one's ready.").waitFor(); await check("8-good"); ok("Correct passport shows Good", await page.locator(".mark.good").isVisible());
+  ok("Good says what was checked, and what to check yourself", await page.getByText("within the last 10 years", { exact: false }).first().isVisible() && await page.getByText("It's an Indian passport").isVisible() && await page.getByText("It has at least two blank pages.").isVisible());
   await openDoc(page, "Travel insurance"); await send(page, "d8-two-ways.pdf"); await page.getByText("can be read two ways").waitFor({ timeout: 60000 }); await check("7-two-dates");
   ok("D8 page asks which date is right, and the button waits", await right(page).isDisabled());
   await page.getByLabel("3 Apr 2027").check(); await right(page).click(); await page.getByText("This one's ready.").waitFor(); ok("D8 choosing the date finishes the check", true);
@@ -76,6 +77,7 @@ async function phone() {
   ok("E10 warns before checking again", await page.getByText("Saving checks all your documents again.").isVisible());
   await page.getByRole("button", { name: "Save and check again" }).click(); await row(page, "Passport").getByText("Needs fixing").waitFor(); ok("E10 passport is checked again against the new dates", true);
   ok("Phone: nothing runs off the side on any screen", !wide.length, wide.join(", "));
+  ok("One main button at most on every screen", !crowded.length, crowded.join()); ok("Every main-path screen says “Step X of 5”", !stepless.length, stepless.join());
   const real = errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|415|WebSocket/.test(e)); ok("Phone: no page errors", !real.length, real.join(" | ").slice(0, 300));
 }
 async function size(name, viewport) {

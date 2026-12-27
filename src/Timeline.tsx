@@ -5,6 +5,7 @@ import { isDated } from "../shared/checker/rules";
 import type { Fields, Note } from "../shared/checker/types";
 import { itemsFor, route, type ChecklistItem } from "../shared/routes/switzerland-india-tourist";
 import { Calendar, MAX_DAYS, type Row } from "./Calendar";
+import { Step } from "./Step";
 import { statusOf } from "./status";
 import type { Application } from "./TripForm";
 
@@ -66,7 +67,7 @@ export function Timeline({ app }: { app: Application }) {
   }, [picked]);
   return (
     <>
-      <h1>Your trip timeline</h1>
+      <Step n={5} /><h1>Your trip timeline</h1>
       <p className="lead">{showDate(app.departDate)} to {showDate(app.returnDate)}</p>
       {long ? <p className="callout">This trip is too long to draw as a calendar. Check your trip dates. <a href="#/trip">Change trip</a></p>
         : <Calendar trip={{ start: app.departDate, end: app.returnDate }} rows={rows} still={!!picked} pick={(id) => setPicked({ id })} />}
@@ -78,7 +79,7 @@ export function Timeline({ app }: { app: Application }) {
           : <p className="verdict"><b aria-hidden>…</b><span><strong>{app.documents.some((d) => d.status === "done") ? "No problems so far." : "Nothing to compare yet."}</strong><br />{waiting ? `${waiting} of these ${needed.length} papers ${waiting > 1 ? "are" : "is"} still to upload or confirm, including your passport if you haven't added it.` : "Some papers are marked as not applying to you."}</span></p>}
       </div>
       {fixes.length > 0 && <h2 className="gap">What to fix, most serious first</h2>}
-      <div ref={list}>{fixes.map((f) => (
+      <div ref={list}>{fixes.map((f, i) => (
         <section className={`card fix-it ${f.level}`} key={f.item.id + f.text} data-item={f.item.id} tabIndex={-1} aria-label={`${say(f)}: ${f.item.title}`}>
           <p className="over-line"><span className={`badge ${f.level}`}><i aria-hidden>{f.level === "fix" ? "!" : "?"}</i>{say(f)}</span> {f.item.title}</p>
           <h3>{f.short ?? f.text}</h3>{f.short && f.level === "unsure" && f.early && <p>{f.text}</p>}
@@ -86,9 +87,9 @@ export function Timeline({ app }: { app: Application }) {
           {f.early && f.level === "fix" && <p><strong>First:</strong> confirm the details we read, in case we misread them.</p>}
           <p><strong>{f.early && f.level === "fix" ? "If they're right:" : "What to do:"}</strong> {f.next.split(/(https:\/\/\S+)/).map((p, i) => (i % 2 ? <a key={i} href={p} target="_blank" rel="noreferrer">official list (opens in a new tab)</a> : p))}</p>
           {f.rule && <p className="muted">Official rule: “{f.rule}”. <a href={route.source} target="_blank" rel="noreferrer">Swiss embassy's checklist (opens in a new tab)</a>, checked on {showDate(route.dateChecked)}.</p>}
-          <a className="button quiet" href={`#/document/${f.item.id}`}>{f.early ? "Check the details" : `Open ${f.item.title.toLowerCase()}`}</a>
+          <a className={`button ${i ? "quiet" : "primary"}`} href={`#/document/${f.item.id}`}>{f.early ? "Check the details" : `Open ${f.item.title.toLowerCase()}`}</a>
         </section>))}</div>
-      {!fixes.length && !agree && <div className="stack"><a className="button primary" href="#/">Back to my checklist</a></div>}
+      {!fixes.length && <div className="stack"><a className="button primary" href="#/">Back to my checklist</a></div>}
     </>
   );
 }

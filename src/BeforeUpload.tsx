@@ -2,11 +2,12 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { go } from "./App";
+import { Step } from "./Step";
 
 export function BeforeUpload() {
   const accept = useMutation(api.users.acceptNotice), [error, setError] = useState("");
-  return (
-    <section className="card roomy">
+  return (<>
+    <Step n={3} /><section className="card roomy">
       <h1>Before you upload</h1>
       <div className="callout"><strong>We're not an official visa service.</strong> A good result doesn't mean your visa will be approved. Only the embassy decides that.</div>
       <dl className="facts">
@@ -19,5 +20,5 @@ export function BeforeUpload() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="stack"><button className="primary" onClick={() => accept({}).then(() => scrollTo(0, 0), () => setError("We couldn't save that. Please try again."))}>I understand</button><button className="quiet" onClick={() => go("")}>Not now</button></div>
     </section>
-  );
+  </>);
 }

@@ -8,8 +8,11 @@ import { route, type ChecklistItem } from "../shared/routes/switzerland-india-to
 import { go } from "./App";
 import { Confirm } from "./Confirm";
 import { message, upload } from "./lib";
+import { checkYourself } from "../shared/checker/good";
 import { isDated } from "../shared/checker/rules";
+import { Step } from "./Step";
 import { weRead } from "./Timeline";
+import { WhyGood } from "./WhyGood";
 import { nextStep, STATUS, statusOf } from "./status";
 import type { Application } from "./TripForm";
 
@@ -46,14 +49,14 @@ export function DocumentScreen({ item, app, change = false }: { item: ChecklistI
   const sure = <Confirm title="Delete this document?" text="The file, the text we read from it and its result will all be removed. This can't be undone." yes="Yes, delete it" no="Keep it" run={() => remove({ id: doc!._id })} close={() => setAsking(false)} />, del = <button type="button" className="quiet" onClick={() => setAsking(true)}>Delete this document</button>;
   const title = <h1>{item.title}</h1>;
 
-  if (item.type === "unlisted") return <>{title}<Mark s="unsure" /><p>The checklist doesn't say what you should bring, for example if someone else is paying. Ask your visa centre.</p><div className="card"><Rules item={item} open /></div></>;
-  if (skipped) return <>{title}<Mark s="unsure" /><p>You said this doesn't apply to you. The official checklist asks for this, so check with your visa centre.</p><div className="card"><Rules item={item} open /></div>{problem}<div className="stack"><button className="quiet" onClick={() => skip(false)}>It does apply to me</button></div></>;
+  if (item.type === "unlisted") return <><Step n={4} />{title}<Mark s="unsure" /><p>The checklist doesn't say what you should bring, for example if someone else is paying. Ask your visa centre.</p><div className="card"><Rules item={item} open /></div><div className="stack"><a className="button primary" href="#/">Back to my checklist</a></div></>;
+  if (skipped) return <><Step n={4} />{title}<Mark s="unsure" /><p>You said this doesn't apply to you. The official checklist asks for this, so check with your visa centre.</p><div className="card"><Rules item={item} open /></div>{problem}<div className="stack"><a className="button primary" href="#/">Back to my checklist</a><button className="quiet" onClick={() => skip(false)}>It does apply to me</button></div></>;
   if (busy || status === "checking") return (
-    <>{title}<section className="card center" role="status"><div className="spinner" aria-hidden />{busy ? <><h2>Uploading…</h2><p>Keep this page open.</p></> : <><h2>Reading your document</h2><p>This usually takes under 20 seconds. You can leave this page.</p></>}</section>{file}</>
+    <><Step n={3} />{title}<section className="card center" role="status"><div className="spinner" aria-hidden />{busy ? <><h2>Uploading…</h2><p>Keep this page open.</p></> : <><h2>Reading your document</h2><p>This usually takes under 20 seconds. You can leave this page.</p></>}</section>{file}</>
   );
   if (!doc) return (
     <>
-      {title}
+      <Step n={3} />{title}
       <div className="card"><Rules item={item} open /></div>
       {item.help && <p>{item.help}</p>}
       <p className="muted">PDF, photo, Word (.docx) or text. Up to 5 MB each and 10 MB in total.</p>
@@ -63,7 +66,7 @@ export function DocumentScreen({ item, app, change = false }: { item: ChecklistI
   );
   if (doc.readable && (doc.status === "confirm" || editing)) return (
     <>
-      <p className="muted over">{item.title}</p>
+      <Step n={4} /><p className="muted over">{item.title}</p>
       <Details key={doc._id} doc={doc} type={item.type} done={() => { setEditing(false); scrollTo(0, 0); if (change) go("timeline"); }} other={<>{pick("Use a different file", "quiet")}{del}</>} />
       {asking && sure}{file}{problem}{madeUp}
     </>
@@ -71,9 +74,10 @@ export function DocumentScreen({ item, app, change = false }: { item: ChecklistI
   const s = status as "good" | "fix" | "unsure", next = nextStep(app, item.id);
   return (
     <>
-      {title}
+      <Step n={4} />{title}
       <div role="status"><Mark s={s} />
         <p className="lead">{s === "good" ? "This one's ready. Everything we could read meets the checklist." : s === "fix" ? "Let's fix this one." : "We couldn't confirm this one."}</p></div>
+      {s === "good" && <div className="card"><WhyGood checked={doc.checked} yourself={checkYourself(item)} /></div>}
       {weRead(doc, app) && <p className="we-read">{weRead(doc, app)} <button className="quiet" onClick={() => { setEditing(true); scrollTo(0, 0); }}>Change</button></p>}
       {doc.notes.map((n) => <div className={`note ${n.level}`} key={n.text}><strong>{n.text}</strong><span><WithLinks text={n.next} /></span></div>)}
       <div className="card">

@@ -43,6 +43,8 @@ Goes with PRD.md and TDD.md. Draft 1, 25 December 2026. Follows the journey in P
 
 ## 3. On every screen
 
+**On the main path:** "Step X of 5" (Your trip, Sign in, Upload, Results, What to fix), and one main button at most.
+
 **Top:** the app's name. When signed in, "Your account" is on the right. Screens 5 to 12 have a "Back" link.
 
 **Bottom:** "This isn't an official visa service. Only the embassy decides who gets a visa."
@@ -70,9 +72,10 @@ Goes with PRD.md and TDD.md. Draft 1, 25 December 2026. Follows the journey in P
 **Top to bottom**
 1. Heading: "Find out what needs fixing before you book your visa appointment"
 2. "Tell us about your trip, upload your documents, and we'll check them against the official checklist."
-3. Three short steps: "1. Your trip", "2. Your documents", "3. What to fix"
-4. Main button, then "Continue with Google", then "See my checklist without signing in"
-5. "You only need to sign in to upload. For Indian citizens living in India, visiting Switzerland as tourists."
+3. Main button, then "Continue with Google", then "See my checklist without signing in"
+4. "You only need to sign in to upload."
+5. How it works: Your trip, Sign in, Upload, Results, What to fix
+6. "For Indian citizens living in India, visiting Switzerland as tourists."
 
 **Button:** Try a sample
 
@@ -234,7 +237,8 @@ If the official checklist has changed: "The official checklist has changed, so w
    - ✓ Good: "This one's ready. Everything we could read meets the checklist."
    - ! Needs fixing: "Let's fix this one."
    - ? Not sure: "We couldn't confirm this one."
-2. The reason in one line, then what to do. Example: "Page 2 of 3 is missing. Upload the complete document, with every page." If there are several, each has its own box, with the most serious first
+2. When good: "What we checked", with the dates and amounts we compared, and "Check these yourself". Every good result has both
+   Otherwise: the reason in one line, then what to do. Example: "Page 2 of 3 is missing. Upload the complete document, with every page." If there are several, each has its own box, with the most serious first
 3. "What the checklist asks for", with the official rules and link
 4. "Details we read", closed until tapped. A corrected detail shows both values
 5. "Deletes automatically on 24 Jan 2027" (from Part 2)
@@ -346,15 +350,15 @@ The exact steps are checked on real phones in Part 3.
 2. One calendar with four bars: flight, hotel, insurance, leave letter. Problem days are red with "!"
 3. The result, in words: "Needs fixing: 13 and 14 May"
 4. After tapping a red day or the button: both dates, what to do, the official rule with its source, and a date to try the fix
-5. All 5 papers with their results
+5. All 5 papers with their results. Each good one opens to show why
 
 **Button:** See how to fix it
 
-**Look:** white, navy and one red. Bars slide in one by one, then the red days glow. Nothing moves for people who turn motion off.
+**Look:** white, navy and one red. The bars are full length from the first moment and settle within a second, with one glow on the red days. Nothing moves for people who turn motion off.
 
 | When | What shows |
 |---|---|
-| Fixed | The red goes by itself: "These papers agree with each other. This doesn't mean a visa will be approved." |
+| Fixed | The red goes by itself: "These papers agree with each other. This doesn't mean a visa will be approved." "What to do" becomes "Fixed ✓. Your papers now agree." |
 | Date missing | "Not sure. We can't read when the insurance ends." |
 
 ## Screen 14: Your trip timeline

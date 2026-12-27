@@ -5,6 +5,7 @@ import { api } from "../convex/_generated/api";
 import { todayInIndia } from "../shared/checker/dates";
 import { isSupported, itemsFor, route, type WorkStatus } from "../shared/routes/switzerland-india-tourist";
 import type { Trip } from "./guest";
+import { Step } from "./Step";
 import { message } from "./lib";
 
 export type Application = NonNullable<FunctionReturnType<typeof api.applications.get>>;
@@ -36,16 +37,16 @@ export function TripForm({ app, start, save: keep, done }: { app: Application | 
     setBusy(false);
   }
   if (blocked) return (
-    <section className="card roomy" role="alert">
+    <><Step n={1} /><section className="card roomy" role="alert">
       <h1>{blocked === "child" ? "We don't cover children's applications yet" : "We don't cover this trip yet"}</h1>
       {blocked === "child" ? <p>The <a href={route.source} target="_blank" rel="noreferrer">official checklist</a> has a section for children.</p> : <>
         <p>For now, we only check documents for Indian citizens living in India who are visiting Switzerland as tourists.</p><p>Please use the official website for your route.</p></>}
       <div className="stack"><button className="primary" onClick={() => setBlocked(null)}>Change my answers</button></div>
-    </section>
+    </section></>
   );
   return (
     <form onSubmit={submit} className="form">
-      <h1>{app ? "Change your trip" : "Where are you going?"}</h1>
+      <Step n={1} /><h1>{app ? "Change your trip" : "Where are you going?"}</h1>
       <p className="muted">Each application is for one traveller.</p>
       <div className="card form">
         {select("nationality", "Your nationality", COUNTRIES)}
