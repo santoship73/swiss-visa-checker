@@ -39,4 +39,6 @@ You need Node.js 24, Google Chrome and access to this repo.
 
 The plan is in `PRD.md` and `TDD.md`, and the screens are in `SCREENS.md`.
 
-**The public server:** ordinary commands use the server on this laptop. To reach the public one, run `npx convex login`, then `npx convex deployment select dev`, and switch back afterwards. Never set `ALLOW_TEST_ACCOUNTS` there.
+**The public server:** ordinary commands use the server on this laptop. To reach the public one, run `npx convex login` once, then add `--deployment charming-caterpillar-479` to that one command. Never set `ALLOW_TEST_ACCOUNTS` there.
+
+**Not in this repo:** secrets, and the made-up documents and answers in `~/visa-checker-test-files`. `npm run test:files` makes the basic set again.
