@@ -2,7 +2,7 @@
 import { convexTest } from "convex-test";
 import core, { sessionIdentity } from "@convex-dev/auth/test";
 import google from "@convex-dev/auth/components/google/test";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { api, internal } from "../../convex/_generated/api";
 import schema from "../../convex/schema";
 import { emptyReading, readDetails } from "../../shared/checker/extract";
@@ -194,6 +194,8 @@ test("uploads are refused unless they're switched on", async () => {
 
 /** Sends uploads through the same function the website's upload uses, with the usual limits. */
 async function uploads() {
+  // The 30-day deletion is longer than a JavaScript timer can hold, so here it would fire at once. The real server keeps its own schedule.
+  vi.useFakeTimers({ toFake: ["setTimeout"] }); onTestFinished(() => { vi.useRealTimers(); });
   const s = await setup(), { t, a, b } = s;
   await t.run(async (ctx) => { for (const u of [a, b]) await ctx.db.patch("users", u.userId, { readNoticeAt: 1 }); });
   const send = async (p: typeof a, size = 1000) => { const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["x"]))); return await t.mutation(internal.documents.begin, { userId: p.userId, itemId: "passport", files: [{ storageId, name: "p.pdf", size }] }); };

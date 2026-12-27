@@ -95,7 +95,7 @@ export function App() {
       <header className="top"><a href="#/"><img src="/icon.svg" alt="" />Visa document checker</a>{isAuthenticated && <a className="account" href="#/account">Your account</a>}{!isAuthenticated && !isLoading && !ended && !sample && name !== "signin" && guestTrip() && <a className="account" href="#/signin">Sign in</a>}</header>
       {!online && <p className="offline" role="alert">You're offline. What you've done is saved. We'll carry on when you're back.</p>}
       {sample ? <Sample /> : isLoading ? <main><Opening text="Signing you in…" /></main> : isAuthenticated ? <Catch><Screens /></Catch> : <Guest ended={ended} />}
-      <footer>This isn't an official visa service. Only the embassy decides who gets a visa.</footer>
+      <footer>This isn't an official visa service. Only the embassy decides who gets a visa.<nav><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav></footer>
     </>
   );
 }

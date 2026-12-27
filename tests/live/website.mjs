@@ -21,10 +21,10 @@ async function open(options) {
   return { page, errors, context, person };
 }
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-async function trip(page, { work = "employed", to = "Switzerland" } = {}) {
+async function trip(page, { work = "employed", why = "Tourism" } = {}) {
   await page.getByLabel("Your nationality").selectOption("India"); await page.getByLabel("Country you live in").selectOption("India");
-  await page.getByLabel("Where are you going?").selectOption(to); await page.getByLabel("Purpose of trip").selectOption("Tourism");
-  if (to !== "Switzerland") return;
+  await page.getByLabel("Where are you going?").selectOption("Switzerland"); await page.getByLabel("Purpose of trip").selectOption(why);
+  if (why !== "Tourism") return;
   await page.getByLabel("Yes", { exact: true }).check(); await page.getByLabel("Work status").selectOption(work);
   await page.getByLabel("Departure date").fill("2027-05-10"); await page.getByLabel("Return date").fill("2027-05-20");
 }
@@ -39,10 +39,11 @@ const asks = (page) => page.getByRole("heading", { name: "Is this what your docu
 async function phone() {
   const { page, errors, context } = await open(devices["Pixel 7"]);
   const wide = []; const crowded = [], stepless = []; const check = async (name) => { if (!(await fits(page))) wide.push(name); if ((await page.locator(".primary:visible").count()) > 1) crowded.push(name); if (!/yourself/.test(name) && !(await page.locator(".step").count())) stepless.push(name); await shot(page, "phone-" + name); };
-  await trip(page, { to: "France" }); await page.getByRole("button", { name: "Show my checklist" }).click();
+  const choices = (l) => page.getByLabel(l).locator("option:not([disabled])").allTextContents(); ok("Only India and Switzerland can be chosen, and more are coming soon", (await choices("Your nationality")).join() === "India" && (await choices("Country you live in")).join() === "India" && (await choices("Where are you going?")).join() === "Switzerland" && await page.getByText("More countries are coming soon.").isVisible());
+  await trip(page, { why: "Business" }); await page.getByRole("button", { name: "Show my checklist" }).click();
   await page.getByRole("heading", { name: "We don't cover this trip yet" }).waitFor(); await check("3-not-supported");
   ok("E1 unsupported route says so before any upload", !(await page.locator("input[type=file]").count()));
-  await page.getByRole("button", { name: "Change my answers" }).click(); ok("Answers are kept after going back", (await page.getByLabel("Where are you going?").inputValue()) === "France");
+  await page.getByRole("button", { name: "Change my answers" }).click(); ok("Answers are kept after going back", (await page.getByLabel("Purpose of trip").inputValue()) === "Business");
   await trip(page); await page.getByLabel("No", { exact: true }).check(); await page.getByRole("button", { name: "Show my checklist" }).click();
   await page.getByRole("heading", { name: "We don't cover children's applications yet" }).waitFor(); ok("E7 children aren't supported yet", true);
   await page.getByRole("button", { name: "Change my answers" }).click(); await trip(page); await check("2-trip");

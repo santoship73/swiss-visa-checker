@@ -9,8 +9,8 @@ import { Step } from "./Step";
 import { message } from "./lib";
 
 export type Application = NonNullable<FunctionReturnType<typeof api.applications.get>>;
-const COUNTRIES = ["India", "Bangladesh", "Nepal", "Sri Lanka", "United Arab Emirates", "United Kingdom", "United States", "Another country"];
-const PLACES = ["Switzerland", "Austria", "France", "Germany", "Italy", "Spain", "Another country"];
+const COUNTRIES = ["India"], PLACES = ["Switzerland"];
+const SOON = "More countries coming soon";
 const PURPOSES = ["Tourism", "Visiting family or friends", "Business", "Study", "Work", "Something else"];
 const WORK: [WorkStatus, string][] = [["employed", "Employed"], ["self-employed", "Self-employed or company owner"], ["retired", "Retired"], ["student", "Student, aged 18 or over"], ["other", "Something else"]];
 
@@ -23,8 +23,8 @@ export function TripForm({ app, start, save: keep, done }: { app: Application | 
   });
   const [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const chosen = t.nationality && t.residence && t.destination && t.purpose, supported = isSupported(t), today = todayInIndia(Date.now());
-  const select = (name: "nationality" | "residence" | "destination" | "purpose", label: string, options: string[]) => (
-    <label>{label}<select required value={t[name]} onChange={(e) => set({ ...t, [name]: e.target.value })}><option value="" disabled>Choose</option>{options.map((o) => <option key={o}>{o}</option>)}</select></label>
+  const select = (name: "nationality" | "residence" | "destination" | "purpose", label: string, options: string[], soon = "") => (
+    <label>{label}<select required value={t[name]} onChange={(e) => set({ ...t, [name]: e.target.value })}><option value="" disabled>Choose</option>{options.map((o) => <option key={o}>{o}</option>)}{soon && <option value="soon" disabled>{soon}</option>}</select></label>
   );
   const removed = app && t.workStatus ? app.documents.filter((d) => !itemsFor(t.workStatus as WorkStatus).some((i) => i.id === d.itemId)) : [];
   const [blocked, setBlocked] = useState<"route" | "child" | null>(null);
@@ -49,10 +49,11 @@ export function TripForm({ app, start, save: keep, done }: { app: Application | 
       <Step n={1} /><h1>{app ? "Change your trip" : "Where are you going?"}</h1>
       <p className="muted">Each application is for one traveller.</p>
       <div className="card form">
-        {select("nationality", "Your nationality", COUNTRIES)}
-        {select("residence", "Country you live in", COUNTRIES)}
-        {select("destination", "Where are you going?", PLACES)}
+        {select("nationality", "Your nationality", COUNTRIES, SOON)}
+        {select("residence", "Country you live in", COUNTRIES, SOON)}
+        {select("destination", "Where are you going?", PLACES, SOON)}
         {select("purpose", "Purpose of trip", PURPOSES)}
+        <p className="muted">For now, we cover Indian citizens living in India who are visiting Switzerland. More countries are coming soon. For any other trip, please use that country's official website.</p>
       </div>
       {chosen && supported && <div className="card form">
         <fieldset><legend>Is the traveller 18 or over?</legend><div className="choices">

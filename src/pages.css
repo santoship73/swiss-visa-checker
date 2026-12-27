@@ -1,0 +1,4 @@
+/* The privacy and terms pages are plain files that work without JavaScript. */
+@import "@fontsource-variable/figtree";
+@import "./style.css";
+.plain h2 { margin: 32px 0 8px; } .plain li { margin: 8px 0; } .plain ul, .plain ol { padding-left: 24px; } .plain .facts dd { margin-top: 2px; }

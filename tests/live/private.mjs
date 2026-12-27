@@ -36,8 +36,10 @@ async function strangers() {
   await settled(a);
   ok("P1 B can't see, confirm or delete A's document", (await docs(b)).length === 0 && await refused(() => client(b).mutation(api.documents.confirm, { id, fields: {} })) && await refused(() => client(b).mutation(api.documents.remove, { id })));
   const { page } = await browse(b); await page.goto(`${url}/#/document/${id}`); await wait(800); ok("P1 A's document link shows B only B's own checklist", await page.getByRole("heading", { name: "Your checklist" }).isVisible());
-  const tries = await Promise.all(storageIds.flatMap((s) => [`${process.env.CONVEX_URL}/api/storage/${s}`, `${site}/${s}`, `${site}/getImage?storageId=${s}`]).map(async (u) => { const r = await fetch(u); return r.status + (r.headers.get("content-type")?.includes("pdf") ? "PDF" : ""); }));
-  ok("P2 opening a file by its id without signing in is refused", tries.every((x) => !x.startsWith("200")), tries.join(","));
+  // The public site answers unknown addresses with its own front page, so what comes back is compared, not just the number.
+  const file = readFileSync(join(dir, "good-insurance.pdf")), home = await fetch(site + "/"), front = home.ok ? Buffer.from(await home.arrayBuffer()) : null;
+  const tries = await Promise.all(storageIds.flatMap((s) => [`${process.env.CONVEX_URL}/api/storage/${s}`, `${site}/${s}`, `${site}/getImage?storageId=${s}`]).map(async (u) => { const r = await fetch(u), x = Buffer.from(await r.arrayBuffer()); return x.equals(file) || x.includes("%PDF") || x.includes("VERMATEST") ? "THE FILE" : r.status !== 200 ? String(r.status) : front && x.equals(front) ? "front page" : "200 with something else"; }));
+  ok("P2 opening a file by its id without signing in is refused", tries.length === 3 && tries.every((x) => x === "front page" || /^4\d\d$/.test(x)), tries.join(","));
   const none = await upload(null, "bank", "good-bank.pdf"), fake = await upload(null, "bank", "good-bank.pdf", "made.up.token");
   ok("P2 uploading without signing in, or with a made-up token, is refused", none.status === 401 && fake.status === 401, `${none.status}, ${fake.status}`);
   ok("P2 signed-out visitor gets nothing", (await client().query(api.applications.get, {})) === null);
