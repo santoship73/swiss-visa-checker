@@ -12,7 +12,7 @@ const trip = { nationality: "India", residence: "India", destination: "Switzerla
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
 const ok = (name, pass, extra = "") => { if (!pass) failed++; console.log(`${pass ? "PASS" : "FAIL"}  ${name} ${extra}`); };
-const people = await signIn(10), everyone = people.map((p) => p.userId), browser = await chromium.launch({ channel: "chrome" });
+const people = await signIn(12), everyone = people.map((p) => p.userId), browser = await chromium.launch({ channel: "chrome" });
 const client = (p) => new ConvexHttpClient(process.env.CONVEX_URL, p ? { auth: p.accessToken } : {});
 async function upload(p, item, file, token = p?.accessToken) {
   const f = new FormData(); f.set("itemId", item); f.append("files", new Blob([readFileSync(join(dir, file))]), file);
@@ -105,7 +105,15 @@ async function account() {
   await phone.page.getByText("Your account and documents have been deleted.").waitFor(); await shot(phone.page, "1-deleted"); await welcome(laptop.page);
   const rest = await run("left", files[1]); ok("P8 account deleted: files, text and results are gone, and the laptop is signed out too", !rest.document && !rest.texts && !rest.files && (await client(second).query(api.users.me, {})) === null);
 }
-const all = { strangers, links, signOut, sessionEnds, google, deleting, account }, only = process.env.ONLY?.split(",");
+async function limits() {
+  const a = await start(), b = await start(), most = Number(process.env.TEST_PERSON_LIMIT ?? 1000); await run("setUploads", { userId: a.userId, uploads: most - 1 });
+  const last = await upload(a, "insurance", "good-insurance.pdf"), over = await upload(a, "bank", "good-bank.pdf"), burst = await Promise.all([1, 2, 3].map(() => upload(a, "bank", "good-bank.pdf")));
+  ok("Daily limit: the last allowed upload works, and every one after it is refused", last.status === 200 && [over, ...burst].every((r) => r.status === 429), [last, over, ...burst].map((r) => r.status).join());
+  ok("Daily limit: one person's limit doesn't stop another", (await upload(b, "bank", "good-bank.pdf")).status === 200); await settled(a); await settled(b);
+  const { page } = await browse(a); await page.goto(url + "/#/document/bank"); await page.getByRole("button", { name: "Choose a file" }).waitFor(); await page.locator("input[type=file]").setInputFiles(join(dir, "good-bank.pdf")); await page.getByText("You've reached today's limit").waitFor(); await shot(page, "6-daily-limit"); ok("Daily limit: the page explains it", true);
+  await client(a).mutation(api.documents.remove, { id: last.id }); ok("Daily limit: deleting still works, and gives no upload back", (await docs(a)).length === 0 && (await upload(a, "bank", "good-bank.pdf")).status === 429);
+}
+const all = { limits, strangers, links, signOut, sessionEnds, google, deleting, account }, only = process.env.ONLY?.split(",");
 const jobs = Object.fromEntries(Object.entries(all).filter(([n]) => !only || only.includes(n)));
 await Promise.all(Object.entries(jobs).map(([n, f]) => f().catch((e) => ok(n + " stopped", false, String(e).slice(0, 600)))));
 await browser.close(); await clean(everyone);

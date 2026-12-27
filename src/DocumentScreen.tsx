@@ -3,6 +3,7 @@ import { useMutation } from "convex/react";
 import { useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { showDate, todayInIndia } from "../shared/checker/dates";
+import { PERSON_DAILY_UPLOADS } from "../shared/limits";
 import { FIELDS_FOR, labelFor, isDateField, type FieldKey, type Fields } from "../shared/checker/types";
 import { route, type ChecklistItem } from "../shared/routes/switzerland-india-tourist";
 import { go } from "./App";
@@ -59,7 +60,7 @@ export function DocumentScreen({ item, app, change = false }: { item: ChecklistI
       <Step n={3} />{title}
       <div className="card"><Rules item={item} open /></div>
       {item.help && <p>{item.help}</p>}
-      <p className="muted">PDF, photo, Word (.docx) or text. Up to 5 MB each and 10 MB in total.</p>
+      <p className="muted">PDF, photo, Word (.docx) or text. Up to 5 MB each and 10 MB in total, and {PERSON_DAILY_UPLOADS} uploads a day.</p>
       {file}{problem}{madeUp}
       <div className="stack">{pick("Choose a file", "primary")}{item.id !== "passport" && <button className="quiet" onClick={() => skip(true)}>Doesn't apply to me</button>}</div>
     </>

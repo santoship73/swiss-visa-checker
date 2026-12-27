@@ -45,6 +45,8 @@ export default defineSchema({
     /** When the file, its text and its result are deleted automatically. */
     deleteAt: v.optional(v.number()),
   }).index("by_application", ["applicationId", "itemId"]),
+  // How many uploads were accepted, per person per day, and per day and month for everyone.
+  usage: defineTable({ key: v.string(), uploads: v.number(), bytes: v.number() }).index("by_key", ["key"]),
   // The text read from a document, kept apart so it is only loaded when names are compared.
   texts: defineTable({ documentId: v.id("documents"), text: v.string() }).index("by_document", ["documentId"]),
 });

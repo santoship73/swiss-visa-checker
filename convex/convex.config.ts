@@ -14,6 +14,10 @@ const app = defineApp({
     KEEP_MINUTES: v.optional(v.string()),
     /** Uploads are refused unless this is "yes". The public sample leaves it out. */
     ALLOW_UPLOADS: v.optional(v.string()),
+    /** Change the upload limits without changing the code. The usual ones are in shared/limits.ts. */
+    PERSON_DAILY_UPLOADS: v.optional(v.string()),
+    EVERYONE_DAILY_UPLOADS: v.optional(v.string()),
+    MONTHLY_MB: v.optional(v.string()),
     /** "yes" lets the automatic tests make made-up accounts. Never set this on the live app. */
     ALLOW_TEST_ACCOUNTS: v.optional(v.string()),
   },

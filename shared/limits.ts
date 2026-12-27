@@ -12,3 +12,7 @@ export const OCR_TRY_MS = 25_000;
 export const KEEP_MINUTES = 30 * 24 * 60;
 /** Every word of a date in a photo needs this much confidence to be used without asking. Measured: sharp 95+, a misread word 86. */
 export const MIN_DATE_CONFIDENCE = 90;
+/** Upload limits. Convex's Free plan reads and stores 1 GB of files a month, shared with the website itself, so uploads get less than half. */
+export const PERSON_DAILY_UPLOADS = 20;
+export const EVERYONE_DAILY_UPLOADS = 100;
+export const MONTHLY_MB = 450;

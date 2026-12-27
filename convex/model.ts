@@ -4,6 +4,7 @@ import { ConvexError } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { forgetPerson } from "./usage";
 import { checkAll, dateDoubt } from "../shared/checker/rules";
 import { todayInIndia } from "../shared/checker/dates";
 import { itemsFor, route } from "../shared/routes/switzerland-india-tourist";
@@ -40,6 +41,7 @@ export async function removeAccount(ctx: MutationCtx, userId: Id<"users">) {
     for (const d of await documentsOf(ctx, app)) await removeDocument(ctx, d);
     await ctx.db.delete("applications", app._id);
   }
+  await forgetPerson(ctx, userId);
   await ctx.runMutation(components.authGoogle.provider.deleteUser, { userId });
   const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId });
   await ctx.runMutation(components.auth.public.revokeSessions, { sessionIds: sessions.map((s) => s.sessionId) });

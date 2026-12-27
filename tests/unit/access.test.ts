@@ -191,3 +191,33 @@ test("typing dates for an unreadable policy shows short cover, but never makes i
 test("uploads are refused unless they're switched on", async () => {
   const { t } = await setup(); for (const off of ["", "no"]) { vi.stubEnv("ALLOW_UPLOADS", off); expect((await t.fetch("/upload", { method: "POST", body: new FormData() })).status).toBe(403); }
 });
+
+/** Sends uploads through the same function the website's upload uses, with the usual limits. */
+async function uploads() {
+  const s = await setup(), { t, a, b } = s;
+  await t.run(async (ctx) => { for (const u of [a, b]) await ctx.db.patch("users", u.userId, { readNoticeAt: 1 }); });
+  const send = async (p: typeof a, size = 1000) => { const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["x"]))); return await t.mutation(internal.documents.begin, { userId: p.userId, itemId: "passport", files: [{ storageId, name: "p.pdf", size }] }); };
+  const why = (p: typeof a, bytes = 1000) => t.query(internal.documents.uploadProblem, { userId: p.userId, itemId: "passport", bytes });
+  const set = (key: string, uploads: number, bytes = 0) => t.run((ctx) => ctx.db.insert("usage", { key, uploads, bytes }).then(() => {}));
+  const day = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  return { ...s, send, why, set, day };
+}
+test("limit per person: the 20th upload works, the 21st doesn't, and deleting gives nothing back", async () => {
+  const { a, b, send, why } = await uploads(); let last;
+  for (let i = 0; i < 20; i++) { expect(await why(a)).toBeNull(); last = await send(a); }
+  expect(await why(a)).toContain("today's limit of 20 uploads"); await expect(send(a)).rejects.toThrow("today's limit");
+  await a.as.mutation(api.documents.remove, { id: last! }); await a.as.mutation(api.users.deleteDocuments, {}); expect(await why(a)).toContain("today's limit");
+  expect(await why(b)).toBeNull(); await send(b);
+});
+test("limit for everyone: the 100th upload works, the 101st is refused for all", async () => {
+  const { a, b, send, why, set, day } = await uploads(); await set(`day:${day}`, 99);
+  await send(a); for (const p of [a, b]) { expect(await why(p)).toContain("today's limit for everyone"); await expect(send(p)).rejects.toThrow("for everyone"); }
+});
+test("limit for the month counts size, and a new day or month starts again", async () => {
+  const { a, why, set, day } = await uploads(), MB = 1024 * 1024; await set(`month:${day.slice(0, 7)}`, 5, 449 * MB); await set(`person:${a.userId}:2020-01-01`, 999); await set("day:2020-01-01", 999); await set("month:2020-01", 1, 999 * MB);
+  expect(await why(a, MB)).toBeNull(); expect(await why(a, MB + 1)).toContain("this month's limit");
+});
+test("deleting an account also removes its upload count, but not the totals", async () => {
+  const { t, a, send } = await uploads(); await send(a); await a.as.mutation(api.users.deleteAccount, {});
+  const kept = await t.run((ctx) => ctx.db.query("usage").collect()); expect(kept.map((r) => r.key.split(":")[0]).sort()).toEqual(["day", "month"]); expect(JSON.stringify(kept)).not.toContain(a.userId);
+});

@@ -16,6 +16,7 @@ import type * as model from "../model.js";
 import type * as reader_readFile from "../reader/readFile.js";
 import type * as reading from "../reading.js";
 import type * as testing from "../testing.js";
+import type * as usage from "../usage.js";
 import type * as users from "../users.js";
 
 import type {
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   "reader/readFile": typeof reader_readFile;
   reading: typeof reading;
   testing: typeof testing;
+  usage: typeof usage;
   users: typeof users;
 }>;
 

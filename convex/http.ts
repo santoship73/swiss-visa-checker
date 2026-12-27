@@ -34,7 +34,7 @@ http.route({
       if (!sniff(new Uint8Array(await f.arrayBuffer()))) return say(415, { error: `“${name}” isn't a file we can read. Use a PDF, photo (JPG, PNG or HEIC), Word (.docx) or text file.` });
     }
     const problem = await ctx.runQuery(internal.documents.uploadProblem, { userId, itemId, bytes: files.reduce((t, f) => t + f.size, 0) });
-    if (problem) return say(400, { error: problem });
+    if (problem) return say(/limit for|limit of \d+ uploads/.test(problem) ? 429 : 400, { error: problem });
     const stored = [];
     try {
       for (const f of files) stored.push({ storageId: await ctx.storage.store(new Blob([await f.arrayBuffer()])), name: f.name.slice(0, 120), size: f.size });

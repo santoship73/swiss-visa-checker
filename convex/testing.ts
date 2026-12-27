@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { env, internalMutation } from "./_generated/server";
+import { todayInIndia } from "../shared/checker/dates";
 import { removeAccount } from "./model";
 
 const MADE_UP = "@example.test";
@@ -49,6 +50,14 @@ export const left = internalMutation({
     allowed();
     const files = await Promise.all(storageIds.map((s) => ctx.db.system.get("_storage", s)));
     return { document: (await ctx.db.get("documents", id)) ? 1 : 0, texts: (await ctx.db.query("texts").withIndex("by_document", (q) => q.eq("documentId", id)).collect()).length, files: files.filter(Boolean).length };
+  },
+});
+/** Pretends a made-up person has already used this many uploads today. */
+export const setUploads = internalMutation({
+  args: { userId: v.id("users"), uploads: v.number() },
+  handler: async (ctx, { userId, uploads }) => {
+    allowed(); const key = `person:${userId}:${todayInIndia(Date.now())}`, row = await ctx.db.query("usage").withIndex("by_key", (q) => q.eq("key", key)).unique();
+    if (row) await ctx.db.patch("usage", row._id, { uploads }); else await ctx.db.insert("usage", { key, uploads, bytes: 0 });
   },
 });
 export const storageIds = internalMutation({ args: { id: v.id("documents") }, handler: async (ctx, { id }) => { allowed(); return ((await ctx.db.get("documents", id))?.files ?? []).map((f) => f.storageId); } });

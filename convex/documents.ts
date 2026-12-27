@@ -8,6 +8,7 @@ import { dateDoubt, isDated } from "../shared/checker/rules";
 import { items, itemsFor } from "../shared/routes/switzerland-india-tourist";
 import { documentsOf, findApplication, ownApplication, recheck, removeDocument } from "./model";
 import { fields, note, readings } from "./schema";
+import { countUpload, limitReached } from "./usage";
 
 const file = v.object({ storageId: v.id("_storage"), name: v.string(), size: v.number() });
 
@@ -21,7 +22,7 @@ export const uploadProblem = internalQuery({
     if (!itemsFor(app.workStatus).some((i) => i.id === itemId && i.type !== "unlisted")) return "That document isn't on your list.";
     const used = (await documentsOf(ctx, app)).filter((d) => d.itemId !== itemId).flatMap((d) => d.files).reduce((t, f) => t + f.size, 0);
     if (used + bytes > MAX_PERSON_BYTES) return `This would take you over the limit of 10 MB in total. You have ${Math.max(0, (MAX_PERSON_BYTES - used) / 1024 / 1024).toFixed(1)} MB left.`;
-    return null;
+    return await limitReached(ctx, userId, bytes);
   },
 });
 
@@ -32,6 +33,10 @@ export const begin = internalMutation({
     if (!app) throw new ConvexError("We couldn't find your application.");
     const all = await documentsOf(ctx, app), used = all.filter((d) => d.itemId !== itemId).flatMap((d) => d.files).reduce((t, f) => t + f.size, 0);
     if (used + files.reduce((t, f) => t + f.size, 0) > MAX_PERSON_BYTES) throw new ConvexError("This would take you over the limit of 10 MB in total.");
+    // Checked again here, so several uploads sent at the same moment can't slip past.
+    const bytes = files.reduce((t, f) => t + f.size, 0), limit = await limitReached(ctx, userId, bytes);
+    if (limit) throw new ConvexError(limit);
+    await countUpload(ctx, userId, bytes);
     // A new version replaces the old one, so there is only ever one current result.
     for (const d of all) if (d.itemId === itemId) await removeDocument(ctx, d);
     const deleteAt = Date.now() + (Number(env.KEEP_MINUTES) || KEEP_MINUTES) * 60_000;
