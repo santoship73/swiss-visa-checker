@@ -4,6 +4,8 @@ Checks Swiss tourist visa documents for Indian citizens living in India, and say
 
 Public sample: https://charming-caterpillar-479.convex.site
 
+<img src="docs/demo.gif" alt="Demo: the trip timeline shows the insurance ending on 12 May, so 13 and 14 May turn red; changing the insurance end date to 14 May clears them." width="320">
+
 ## Set up on a new laptop
 
 You need Node.js 24, Google Chrome and access to this repo.
