@@ -60,9 +60,8 @@ export function DocumentScreen({ item, app, change = false }: { item: ChecklistI
       <Step n={3} />{title}
       <div className="card"><Rules item={item} open /></div>
       {item.help && <p>{item.help}</p>}
-      <p className="muted">PDF, photo, Word (.docx) or text. Up to 5 MB each and 10 MB in total, and {PERSON_DAILY_UPLOADS} uploads a day.</p>
       {file}{problem}{madeUp}
-      <div className="stack">{pick("Choose a file", "primary")}{item.id !== "passport" && <button className="quiet" onClick={() => skip(true)}>Doesn't apply to me</button>}</div>
+      <div className="stack">{pick("Choose a file", "primary")}<p className="muted center-text">PDF, photo, Word (.docx) or text. Up to 5 MB each and 10 MB in total, and {PERSON_DAILY_UPLOADS} uploads a day.</p>{item.id !== "passport" && <button className="quiet" onClick={() => skip(true)}>Doesn't apply to me</button>}</div>
     </>
   );
   if (doc.readable && (doc.status === "confirm" || editing)) return (

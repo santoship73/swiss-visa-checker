@@ -46,14 +46,14 @@ export function TripForm({ app, start, save: keep, done }: { app: Application | 
   );
   return (
     <form onSubmit={submit} className="form">
-      <Step n={1} /><h1>{app ? "Change your trip" : "Where are you going?"}</h1>
+      <Step n={1} /><h1>{app ? "Change your trip" : "Tell us about your trip"}</h1>
       <p className="muted">Each application is for one traveller.</p>
       <div className="card form">
         {select("nationality", "Your nationality", COUNTRIES, SOON)}
         {select("residence", "Country you live in", COUNTRIES, SOON)}
         {select("destination", "Where are you going?", PLACES, SOON)}
         {select("purpose", "Purpose of trip", PURPOSES)}
-        <p className="muted">For now, we cover Indian citizens living in India who are visiting Switzerland. More countries are coming soon. For any other trip, please use that country's official website.</p>
+        <p className="muted">For now, we only cover Indian citizens living in India who are visiting Switzerland. More countries are coming soon.</p>
       </div>
       {chosen && supported && <div className="card form">
         <fieldset><legend>Is the traveller 18 or over?</legend><div className="choices">

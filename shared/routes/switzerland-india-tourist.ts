@@ -30,7 +30,7 @@ export const route = {
   version: "2026-12",
   whatChanged: "",
   processing: {
-    text: "The Swiss State Secretariat for Migration says a decision is generally taken within 15 days of accepting an application, and can take up to 30 or 60 days in exceptional cases. It advises applying at least two months before travelling.",
+    text: "The Swiss State Secretariat for Migration says a decision is generally taken within 15 days of accepting an application. In exceptional cases, it can take up to 30 or 60 days. It advises applying at least two months before travelling.",
     source: "https://www.sem.admin.ch/sem/en/home/themen/einreise/faq.html",
   },
   passport: { monthsAfterReturn: 3, issuedWithinYears: 10 },

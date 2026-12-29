@@ -14,6 +14,8 @@
     "try": "node --env-file=.env.local tests/live/try.mjs",
     "test:1": "node --env-file=.env.local tests/live/try.mjs --test1",
     "check": "node agent/check.mjs",
+    "text": "node agent/text.mjs",
+    "text:fix": "node agent/text.mjs --fix",
     "test:check": "node tests/live/agent.mjs ~/visa-checker-test-files/part1",
     "build:sample": "tsc -p tsconfig.json && VITE_SAMPLE_ONLY=yes vite build --outDir dist-sample --emptyOutDir",
     "mac:server": "convex dev",

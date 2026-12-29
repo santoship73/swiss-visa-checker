@@ -51,7 +51,8 @@ async function signOut() {
   await page.getByRole("button", { name: "Sign out" }).click(); await welcome(page); await page.getByText("You're signed out.").waitFor(); await shot(page, "1-signed-out");
   await wait(500); const seen = [];
   for (let i = 0; i < 4; i++) { await page.goBack({ timeout: 4000 }).catch(() => null); await wait(700); seen.push(await page.locator("body").innerText().catch(() => "")); }
-  ok("P3 Back button after signing out shows nothing private", !seen.some((t) => /Travel insurance|Your checklist|@example/.test(t)));
+  // "Your checklist" is also a step on the public front page, so this looks for the person's own trip, file, results and account.
+  ok("P3 Back button after signing out shows nothing private", seen[0].trim() && seen.every((t) => !/Travel insurance|good-insurance|Change trip|documents are good|Your account|Sign out\b|(10|20) May|@example/.test(t)), seen.map((t) => t.slice(0, 60).replace(/\s+/g, " ")).join(" | "));
   ok("P3 the old session no longer works", (await client(p).query(api.applications.get, {})) === null);
   await page.goto(url); await welcome(page); const kept = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => k !== "test-in"));
   ok("P3 nothing private is left in the browser", !kept.some((k) => /JWT|RefreshToken/.test(k)), "kept: " + (kept.join(", ") || "nothing"));

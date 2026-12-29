@@ -70,12 +70,13 @@ Goes with PRD.md and TDD.md. Draft 1, 25 December 2026. Follows the journey in P
 **Its one job:** let people try it before signing in.
 
 **Top to bottom**
-1. Heading: "Find out what needs fixing before you book your visa appointment"
+1. "Swiss tourist visa, for Indians living in India", then the heading: "Find out what needs fixing before you book your visa appointment"
 2. "Tell us about your trip, upload your documents, and we'll check them against the official checklist."
-3. Main button, then "Continue with Google", then "See my checklist without signing in"
-4. "You only need to sign in to upload."
-5. How it works: Your trip, Sign in, Upload, Results, What to fix
-6. "For Indian citizens living in India, visiting Switzerland as tourists."
+3. Main button, then "See my checklist without signing in"
+4. A small example from the sample, worked out by the same checker
+5. Been here before? "Continue with Google"
+6. How it works: Your trip, Your checklist, Upload, Results, What to fix, with a line about each
+7. Common questions. They never promise a visa
 
 **Button:** Try a sample
 
@@ -92,7 +93,7 @@ Goes with PRD.md and TDD.md. Draft 1, 25 December 2026. Follows the journey in P
 **Its one job:** find the right checklist.
 
 **Top to bottom**
-1. Heading: "Where are you going?"
+1. Heading: "Tell us about your trip"
 2. "Each application is for one traveller."
 3. Your nationality
 4. Country you live in

@@ -37,7 +37,7 @@ async function newcomer() {
   await row(page, "Travel insurance").click(); await page.getByRole("heading", { name: "Sign in to upload" }).waitFor(); await look("5-sign-in-to-upload");
   ok("Upload asks for sign-in, and there's no way to choose a file", (await page.locator("input[type=file]").count()) === 0 && (await page.locator(".primary").count()) === 1 && await page.locator(".made-up").isVisible());
   const about = () => sent.filter((s) => /2027-05-/.test(s)).length, before = about();
-  const other = await context.newPage(); await other.goto(url + "/#/document/insurance"); await google(other).waitFor(); ok("A new tab doesn't show the trip", !/2027|Sign in to upload/.test(await other.locator("main").innerText())); await other.close();
+  const other = await context.newPage(); await other.goto(url + "/#/document/insurance"); await google(other).waitFor(); ok("A new tab doesn't show the trip", !/Change trip|Your checklist\n|Sign in to upload/.test((await other.locator("main").innerText()).replace(/How it works[\s\S]*/, "")) && await other.evaluate(() => sessionStorage.length === 0)); await other.close();
   // Google's page can't be automated, so this checks both ends: where it sends people back to, then the page with a made-up session.
   let asked; await page.route("https://accounts.google.com/**", (r) => { asked = new URL(r.request().url()); return r.fulfill({ contentType: "text/html", body: "<h1>Google</h1>" }); });
   await google(page).click(); await page.getByRole("heading", { name: "Google" }).waitFor();
@@ -56,7 +56,7 @@ async function comeback() {
 }
 async function passed() {
   const { page } = await open(); await trip(page); await page.evaluate(() => sessionStorage.setItem("trip", JSON.stringify({ ...JSON.parse(sessionStorage.getItem("trip")), departDate: "2020-01-01" })));
-  await come(page, late); await page.getByRole("heading", { name: "Where are you going?" }).waitFor(); ok("A trip that can't be saved goes back to the form, with the answers kept", (await page.getByLabel("Return date").inputValue()) === "2027-05-20" && !(await db(late).query(api.applications.get, {})));
+  await come(page, late); await page.getByRole("heading", { name: "Tell us about your trip" }).waitFor(); ok("A trip that can't be saved goes back to the form, with the answers kept", (await page.getByLabel("Return date").inputValue()) === "2027-05-20" && !(await db(late).query(api.applications.get, {})));
 }
 async function server() {
   const site = process.env.CONVEX_SITE_URL ?? process.env.CONVEX_URL.replace(/:(\d+)$/, (_, p) => ":" + (Number(p) + 1)).replace(/\.cloud$/, ".site"), f = new FormData(); f.set("itemId", "passport"); f.append("files", new Blob(["made up"]), "a.txt");

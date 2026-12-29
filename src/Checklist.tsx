@@ -1,6 +1,7 @@
 import { showDate } from "../shared/checker/dates";
 import { itemsFor, route, selfChecksFor } from "../shared/routes/switzerland-india-tourist";
 import { fixList } from "./Timeline";
+import { Icon } from "./Icon";
 import { Step } from "./Step";
 import { nextStep, STATUS, statusOf } from "./status";
 import type { Application } from "./TripForm";
@@ -23,12 +24,13 @@ export function Checklist({ app, guest = false }: { app: Application; guest?: bo
       </section>
       {guest && <p className="muted">You'll only be asked to sign in when you upload. Until then, your trip stays in this browser tab.</p>}
       <h2 className="gap">Do your papers agree?</h2>
-      <ul className="rows"><li><a href="#/timeline"><span className="row-name">Your trip timeline</span>{bad ? <span className="badge fix"><i aria-hidden>!</i>{bad} to fix</span> : fixes.length ? <span className="badge unsure"><i aria-hidden>?</i>{fixes.length} not sure</span> : <span className="badge">See all dates</span>}</a></li></ul>
+      <ul className="rows"><li><a href="#/timeline"><Icon name="calendar" /><span className="row-name">Your trip timeline<small>Compares the dates on your papers</small></span>{bad ? <span className="badge fix"><i aria-hidden>!</i>{bad} to fix</span> : fixes.length ? <span className="badge unsure"><i aria-hidden>?</i>{fixes.length} not sure</span> : <span className="badge">See all dates</span>}</a></li></ul>
       <h2 className="gap">Your documents</h2>
-      <ul className="rows">{items.map((i) => { const s = statusOf(i, app); return (
-        <li key={i.id}><a href={`#/document/${i.id}`}><span className="row-name">{i.title}</span><span className={`badge ${s}`}>{STATUS[s].mark && <i aria-hidden>{STATUS[s].mark}</i>}{STATUS[s].text}</span></a></li>); })}</ul>
+      <ul className="rows">{items.map((i) => { const s = statusOf(i, app), note = s === "fix" || s === "unsure" ? app.documents.find((d) => d.itemId === i.id)?.notes.find((n) => n.level === s) : undefined,
+        why = app.notApplicable.includes(i.id) ? "You said this doesn't apply to you" : i.type === "unlisted" ? "Ask your visa centre what to bring" : note && (note.short ?? note.text); return (
+        <li key={i.id}><a href={`#/document/${i.id}`}><Icon name={i.type} /><span className="row-name">{i.title}{why && <small>{why}</small>}</span><span className={`badge ${s}`}>{STATUS[s].mark && <i aria-hidden>{STATUS[s].mark}</i>}{STATUS[s].text}</span></a></li>); })}</ul>
       <h2 className="gap">Things only you can check</h2>
-      <ul className="rows"><li><a href="#/yourself"><span className="row-name">Check this yourself</span><span className="badge">{ticked} of {checks.length} ticked</span></a></li></ul>
+      <ul className="rows"><li><a href="#/yourself"><Icon name="tick" /><span className="row-name">Check this yourself<small>Photo, form, fee and more</small></span><span className="badge">{ticked} of {checks.length} ticked</span></a></li></ul>
       <p className="muted">Based on the <a href={route.source} target="_blank" rel="noreferrer">official Swiss visa checklist</a>. We checked it on {showDate(route.dateChecked)}.</p>
     </>
   );
